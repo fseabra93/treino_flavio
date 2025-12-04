@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plano de Treino: Vitalidade 50+</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fafaf9; /* Stone-50 */
+            color: #1c1917; /* Stone-900 */
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        .nav-active {
+            border-bottom: 2px solid #0d9488; /* Teal-600 */
+            color: #0f766e; /* Teal-700 */
+            font-weight: 600;
+        }
+
+        .card-hover {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+    </style>
+    <!-- Chosen Palette: Warm Neutrals (Stone) with Teal (Vitality) and Orange (Activity) accents -->
+    <!-- Application Structure Plan: The app uses a tab-based navigation system to separate the distinct workout days and general guidelines. This prevents information overload and allows Flavio to focus on the specific session he needs to perform. The 'Visão Geral' acts as a dashboard summary. Each workout day features a 'Workout Profile' chart to visualize intensity changes over time (Speed/Incline), coupled with a structured breakdown of the steps. This helps the user anticipate effort peaks. -->
+    <!-- Visualization & Content Choices: 
+         1. Overview Schedule: Card grid to quickly see the weekly rhythm.
+         2. Workout Profiles (Charts): Line/Bar combo charts used to visualize Speed vs. Incline over the 30-minute session. This transforms the tabular data into an intuitive 'terrain map' of effort.
+         3. Intensity Gauge: A simple visual scale in the Guidelines section to explain the 'Talk Test' (Perception of Effort) without needing technical heart rate monitors.
+         4. Textual Content: Broken down into clear steps (Warmup, Main, Cool down) with icons for readability.
+         CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-stone-50 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-stone-200 sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold text-teal-700 tracking-tight">Vitalidade 50+</h1>
+                <p class="text-xs text-stone-500 uppercase tracking-wide">Plano Personalizado: Flavio</p>
+            </div>
+            <div class="text-right hidden sm:block">
+                <span class="inline-block bg-teal-100 text-teal-800 text-xs px-2 py-1 rounded-full font-semibold">30 min / Sessão</span>
+                <span class="inline-block bg-orange-100 text-orange-800 text-xs px-2 py-1 rounded-full font-semibold ml-2">Esteira</span>
+            </div>
+        </div>
+        
+        <!-- Navigation -->
+        <nav class="max-w-4xl mx-auto px-4 overflow-x-auto no-scrollbar">
+            <ul class="flex space-x-6 text-sm text-stone-600 whitespace-nowrap">
+                <li><button onclick="app.navigate('overview')" id="nav-overview" class="py-3 px-1 hover:text-teal-600 transition-colors nav-active">Visão Geral</button></li>
+                <li><button onclick="app.navigate('day1')" id="nav-day1" class="py-3 px-1 hover:text-teal-600 transition-colors">Dia 1: Intervalado</button></li>
+                <li><button onclick="app.navigate('day2')" id="nav-day2" class="py-3 px-1 hover:text-teal-600 transition-colors">Dia 2: Inclinação</button></li>
+                <li><button onclick="app.navigate('day3')" id="nav-day3" class="py-3 px-1 hover:text-teal-600 transition-colors">Dia 3: HIIT Seguro</button></li>
+                <li><button onclick="app.navigate('guidelines')" id="nav-guidelines" class="py-3 px-1 hover:text-teal-600 transition-colors">Dicas & Segurança</button></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main id="content-area" class="flex-grow max-w-4xl mx-auto px-4 py-6 w-full">
+        <!-- Content injected via JS -->
+    </main>
+
+    <footer class="bg-stone-100 border-t border-stone-200 mt-auto">
+        <div class="max-w-4xl mx-auto px-4 py-6 text-center text-stone-500 text-sm">
+            <p>© 2025 Plano de Treino Personalizado. Foco em saúde articular e condicionamento.</p>
+        </div>
+    </footer>
+
+    <script>
+        const app = {
+            state: {
+                currentTab: 'overview',
+                charts: {}
+            },
+
+            data: {
+                overview: {
+                    intro: "Bem-vindo, Flavio! Este plano foi ajustado especificamente para sua faixa etária (50 anos), focando na eficácia cardiovascular com segurança articular. O objetivo é manter a consistência de 30 minutos, três vezes por semana, variando os estímulos para otimizar o emagrecimento e o condicionamento sem riscos.",
+                    schedule: [
+                        { day: "Segunda", title: "Dia 1: Intervalado Leve", focus: "Variar velocidade", intensity: "Moderada", color: "teal" },
+                        { day: "Terça", title: "Descanso / Ativo", focus: "Recuperação", intensity: "-", color: "stone" },
+                        { day: "Quarta", title: "Dia 2: Inclinação", focus: "Força e Gasto Calórico", intensity: "Moderada/Alta", color: "orange" },
+                        { day: "Quinta", title: "Descanso / Ativo", focus: "Recuperação", intensity: "-", color: "stone" },
+                        { day: "Sexta", title: "Dia 3: HIIT Seguro", focus: "Metabolismo", intensity: "Picos Curtos", color: "red" },
+                        { day: "Sáb/Dom", title: "Descanso / Lazer", focus: "Atividade Livre", intensity: "Leve", color: "stone" }
+                    ]
+                },
+                day1: {
+                    title: "Dia 1 — Intervalado Leve-Moderado",
+                    goal: "Segurança e Eficiência",
+                    description: "Ideal para iniciar a semana. Alternamos entre caminhada rápida e moderada para estimular o coração sem sobrecarregar as articulações.",
+                    stats: "30 min • Velocidade Var. • Inclinação 0-2%",
+                    steps: [
+                        { phase: "Aquecimento", time: "0-5 min", detail: "4,5 a 5 km/h. No último minuto, suba a inclinação para 2%." },
+                        { phase: "Bloco Principal", time: "5-25 min", detail: "5 Ciclos de: 2 min Rápido (5,5-6,5 km/h) + 2 min Moderado (5 km/h). Opcional: Trote leve se estiver confortável." },
+                        { phase: "Desaquecimento", time: "25-30 min", detail: "4 km/h. Respiração controlada para baixar a frequência cardíaca." }
+                    ],
+                    chartData: {
+                        labels: [0, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 30],
+                        speed: [4.5, 5, 6.5, 5, 6.5, 5, 6.5, 5, 6.5, 5, 6.5, 5, 4],
+                        incline: [0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+                    }
+                },
+                day2: {
+                    title: "Dia 2 — Caminhada com Inclinação",
+                    goal: "Baixo Impacto, Alto Gasto",
+                    description: "A inclinação é sua aliada: ela aumenta muito o gasto calórico e fortalece pernas sem o impacto da corrida. Protege seus joelhos enquanto trabalha o fôlego.",
+                    stats: "30 min • Foco Inclinação (4-6%) • Vel. Moderada",
+                    steps: [
+                        { phase: "Aquecimento", time: "0-5 min", detail: "4,5 a 5 km/h. Inclinação baixa (0-1%)." },
+                        { phase: "Bloco Principal", time: "5-25 min", detail: "4 Ciclos de: 4 min Subida (5,5-6 km/h @ 4-6%) + 1 min Plano (5 km/h @ 0%)." },
+                        { phase: "Desaquecimento", time: "25-30 min", detail: "Caminhada leve sem inclinação." }
+                    ],
+                    chartData: {
+                        labels: [0, 5, 9, 10, 14, 15, 19, 20, 24, 25, 30],
+                        speed: [4.5, 5, 6, 5, 6, 5, 6, 5, 6, 5, 4],
+                        incline: [0, 1, 6, 0, 6, 0, 6, 0, 6, 0, 0]
+                    }
+                },
+                day3: {
+                    title: "Dia 3 — HIIT Seguro",
+                    goal: "Metabolismo Acelerado",
+                    description: "Picos curtos de esforço. O segredo aqui não é correr desesperadamente, mas mudar o ritmo com frequência. Isso mantém o metabolismo alto mesmo após o treino.",
+                    stats: "30 min • 10 Tiros Curtos • Recuperação Longa",
+                    steps: [
+                        { phase: "Aquecimento", time: "0-5 min", detail: "5,5 km/h. Último minuto leve inclinação (2-3%)." },
+                        { phase: "Bloco Principal", time: "5-25 min", detail: "10 Ciclos de: 30seg Forte (6,5-7,5 km/h ou Trote) + 1min 30seg Leve (4,5-5 km/h)." },
+                        { phase: "Desaquecimento", time: "25-30 min", detail: "Caminhada bem lenta para recuperação total." }
+                    ],
+                    chartData: {
+                        // Simplified points for visual clarity of the HIIT pattern
+                        labels: [0, 5, 5.5, 7, 7.5, 9, 9.5, 11, 11.5, 13, 13.5, 15, 15.5, 17, 17.5, 19, 19.5, 21, 21.5, 23, 23.5, 25, 30],
+                        speed: [5.5, 5.5, 7.5, 5, 7.5, 5, 7.5, 5, 7.5, 5, 7.5, 5, 7.5, 5, 7.5, 5, 7.5, 5, 7.5, 5, 7.5, 5, 4],
+                        incline: [0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+                    }
+                },
+                guidelines: {
+                    title: "Recomendações e Segurança",
+                    items: [
+                        { head: "Aquecimento é Sagrado", text: "Nunca pule os 5 minutos iniciais. Eles preparam o líquido sinovial das articulações, essencial aos 50 anos." },
+                        { head: "Teste da Fala (Intensidade)", text: "<strong>Moderado:</strong> Consegue conversar.<br><strong>Moderado-Alto:</strong> Frases curtas.<br><strong>Muito Intenso:</strong> Não consegue falar (Evite!)." },
+                        { head: "Progressão Lenta", text: "Aumente a velocidade ou a inclinação apenas a cada 2-3 semanas. O corpo precisa de tempo para adaptar tendões e ligamentos." },
+                        { head: "Atenção à Hipertensão", text: "Se tiver pressão alta, prefira intervalos de recuperação mais longos e evite prender a respiração durante o esforço." }
+                    ]
+                }
+            },
+
+            init: function() {
+                this.navigate('overview');
+            },
+
+            navigate: function(tabId) {
+                this.state.currentTab = tabId;
+                
+                // Update Nav
+                document.querySelectorAll('nav button').forEach(btn => {
+                    btn.classList.remove('nav-active', 'text-teal-700');
+                    btn.classList.add('text-stone-600');
+                });
+                const activeBtn = document.getElementById(`nav-${tabId}`);
+                if(activeBtn) {
+                    activeBtn.classList.add('nav-active');
+                    activeBtn.classList.remove('text-stone-600');
+                }
+
+                // Render Content
+                const contentArea = document.getElementById('content-area');
+                contentArea.innerHTML = ''; // Clear
+
+                if (tabId === 'overview') {
+                    this.renderOverview(contentArea);
+                } else if (['day1', 'day2', 'day3'].includes(tabId)) {
+                    this.renderDay(contentArea, tabId);
+                } else if (tabId === 'guidelines') {
+                    this.renderGuidelines(contentArea);
+                }
+            },
+
+            renderOverview: function(container) {
+                const data = this.data.overview;
+                
+                // Intro Section
+                const introDiv = document.createElement('div');
+                introDiv.className = "mb-8 bg-white p-6 rounded-xl shadow-sm border border-stone-100";
+                introDiv.innerHTML = `
+                    <h2 class="text-xl font-bold text-teal-800 mb-2">Bem-vindo ao seu novo ritmo</h2>
+                    <p class="text-stone-700 leading-relaxed">${data.intro}</p>
+                `;
+                container.appendChild(introDiv);
+
+                // Grid Section Title
+                const gridTitle = document.createElement('h3');
+                gridTitle.className = "text-lg font-semibold text-stone-800 mb-4";
+                gridTitle.innerText = "Sua Semana Ideal";
+                container.appendChild(gridTitle);
+
+                // Schedule Grid
+                const grid = document.createElement('div');
+                grid.className = "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4";
+                
+                data.schedule.forEach(item => {
+                    const card = document.createElement('div');
+                    let bgClass = item.color === 'teal' ? 'bg-teal-50 border-teal-200' : 
+                                  item.color === 'orange' ? 'bg-orange-50 border-orange-200' : 
+                                  item.color === 'red' ? 'bg-rose-50 border-rose-200' : 'bg-white border-stone-200 opacity-70';
+                    
+                    let textClass = item.color === 'teal' ? 'text-teal-800' : 
+                                   item.color === 'orange' ? 'text-orange-800' : 
+                                   item.color === 'red' ? 'text-rose-800' : 'text-stone-500';
+
+                    card.className = `p-4 rounded-lg border ${bgClass} card-hover flex flex-col justify-between h-32 cursor-pointer`;
+                    if(item.title.includes("Dia")) {
+                        const dayKey = item.title.includes("Dia 1") ? 'day1' : item.title.includes("Dia 2") ? 'day2' : 'day3';
+                        card.onclick = () => this.navigate(dayKey);
+                    }
+
+                    card.innerHTML = `
+                        <div class="flex justify-between items-start">
+                            <span class="font-bold text-sm uppercase tracking-wider ${textClass}">${item.day}</span>
+                            ${item.title.includes("Dia") ? '<span class="text-xl">🏃</span>' : ''}
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-stone-800 leading-tight">${item.title}</h4>
+                            <p class="text-xs mt-1 text-stone-600">Foco: ${item.focus}</p>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+                container.appendChild(grid);
+            },
+
+            renderDay: function(container, dayId) {
+                const data = this.data[dayId];
+
+                // Header
+                const header = document.createElement('div');
+                header.className = "mb-6";
+                header.innerHTML = `
+                    <div class="flex items-center space-x-2 mb-1">
+                        <span class="bg-teal-600 text-white text-xs font-bold px-2 py-0.5 rounded uppercase">Treino do Dia</span>
+                        <span class="text-stone-400 text-xs">|</span>
+                        <span class="text-stone-500 text-xs font-medium">${data.stats}</span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-stone-800">${data.title}</h2>
+                    <p class="text-stone-600 mt-2 text-lg">${data.description}</p>
+                `;
+                container.appendChild(header);
+
+                // Chart Section
+                const chartSection = document.createElement('div');
+                chartSection.className = "bg-white p-4 rounded-xl shadow-sm border border-stone-200 mb-8";
+                chartSection.innerHTML = `
+                    <h3 class="text-sm font-semibold text-stone-500 uppercase mb-4 tracking-wide">Perfil de Intensidade (Visualização)</h3>
+                    <div class="chart-container">
+                        <canvas id="workoutChart"></canvas>
+                    </div>
+                    <div class="flex justify-center mt-4 space-x-6 text-xs text-stone-500">
+                        <div class="flex items-center"><span class="w-3 h-3 bg-teal-500 rounded-full mr-2"></span>Velocidade (km/h)</div>
+                        <div class="flex items-center"><span class="w-3 h-3 bg-orange-400 rounded-full mr-2"></span>Inclinação (%)</div>
+                    </div>
+                `;
+                container.appendChild(chartSection);
+
+                // Steps Section
+                const stepsSection = document.createElement('div');
+                stepsSection.innerHTML = `<h3 class="text-lg font-bold text-stone-800 mb-4">Passo a Passo</h3>`;
+                const list = document.createElement('div');
+                list.className = "space-y-4";
+
+                data.steps.forEach((step, index) => {
+                    const stepEl = document.createElement('div');
+                    stepEl.className = "flex bg-white p-4 rounded-lg border-l-4 border-teal-500 shadow-sm";
+                    stepEl.innerHTML = `
+                        <div class="mr-4 flex flex-col items-center justify-center min-w-[60px]">
+                            <span class="text-xs font-bold text-stone-400 uppercase">Fase</span>
+                            <span class="text-xl font-bold text-teal-700">${index + 1}</span>
+                        </div>
+                        <div>
+                            <div class="flex items-baseline space-x-2">
+                                <h4 class="font-bold text-stone-800">${step.phase}</h4>
+                                <span class="bg-stone-100 text-stone-600 text-xs px-2 py-0.5 rounded-full">${step.time}</span>
+                            </div>
+                            <p class="text-stone-600 mt-1 text-sm leading-relaxed">${step.detail}</p>
+                        </div>
+                    `;
+                    list.appendChild(stepEl);
+                });
+                stepsSection.appendChild(list);
+                container.appendChild(stepsSection);
+
+                // Initialize Chart
+                setTimeout(() => this.renderChart(dayId), 0);
+            },
+
+            renderGuidelines: function(container) {
+                const data = this.data.guidelines;
+                
+                const header = document.createElement('div');
+                header.className = "mb-6 text-center";
+                header.innerHTML = `
+                    <h2 class="text-2xl font-bold text-stone-800">${data.title}</h2>
+                    <p class="text-stone-600 mt-2">Dicas essenciais para manter a longevidade e evitar lesões.</p>
+                `;
+                container.appendChild(header);
+
+                const grid = document.createElement('div');
+                grid.className = "grid grid-cols-1 md:grid-cols-2 gap-6";
+
+                data.items.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = "bg-white p-6 rounded-xl border-t-4 border-orange-400 shadow-sm hover:shadow-md transition-shadow";
+                    card.innerHTML = `
+                        <h3 class="font-bold text-lg text-stone-800 mb-2">${item.head}</h3>
+                        <p class="text-stone-600 text-sm leading-relaxed">${item.text}</p>
+                    `;
+                    grid.appendChild(card);
+                });
+
+                // Add Talk Test Visual
+                const visualCard = document.createElement('div');
+                visualCard.className = "md:col-span-2 bg-teal-50 p-6 rounded-xl border border-teal-100 mt-4";
+                visualCard.innerHTML = `
+                    <h3 class="font-bold text-lg text-teal-800 mb-4 text-center">Medidor de Esforço (Talk Test)</h3>
+                    <div class="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0 md:space-x-4">
+                        <div class="flex-1 bg-white p-4 rounded text-center border border-teal-200 w-full">
+                            <span class="text-2xl">😊</span>
+                            <div class="font-bold text-teal-700 mt-1">Moderado</div>
+                            <div class="text-xs text-stone-500">"Consigo conversar"</div>
+                        </div>
+                        <div class="text-teal-300 hidden md:block">➜</div>
+                        <div class="flex-1 bg-white p-4 rounded text-center border border-orange-200 w-full">
+                            <span class="text-2xl">😅</span>
+                            <div class="font-bold text-orange-600 mt-1">Intenso</div>
+                            <div class="text-xs text-stone-500">"Frases curtas"</div>
+                        </div>
+                        <div class="text-orange-300 hidden md:block">➜</div>
+                        <div class="flex-1 bg-stone-100 p-4 rounded text-center border border-stone-200 opacity-60 w-full">
+                            <span class="text-2xl">🥵</span>
+                            <div class="font-bold text-stone-500 mt-1">Exaustão</div>
+                            <div class="text-xs text-stone-500">"Sem falar" (Evite!)</div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(visualCard);
+                container.appendChild(grid);
+            },
+
+            renderChart: function(dayId) {
+                const ctx = document.getElementById('workoutChart').getContext('2d');
+                const dayData = this.data[dayId].chartData;
+
+                if (this.state.charts[dayId]) {
+                    this.state.charts[dayId].destroy();
+                }
+
+                this.state.charts[dayId] = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: dayData.labels.map(l => l + ' min'),
+                        datasets: [
+                            {
+                                label: 'Velocidade (km/h)',
+                                data: dayData.speed,
+                                borderColor: '#14b8a6', // Teal 500
+                                backgroundColor: 'rgba(20, 184, 166, 0.1)',
+                                borderWidth: 3,
+                                tension: 0.3,
+                                yAxisID: 'y',
+                                fill: true,
+                                pointRadius: 0,
+                                pointHitRadius: 10
+                            },
+                            {
+                                label: 'Inclinação (%)',
+                                type: 'bar',
+                                data: dayData.incline,
+                                backgroundColor: 'rgba(251, 146, 60, 0.5)', // Orange 400
+                                borderColor: '#fb923c',
+                                borderWidth: 1,
+                                yAxisID: 'y1',
+                                barPercentage: 1.0,
+                                categoryPercentage: 1.0
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false,
+                        },
+                        plugins: {
+                            legend: {
+                                display: false 
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                                titleColor: '#1c1917',
+                                bodyColor: '#44403c',
+                                borderColor: '#e7e5e4',
+                                borderWidth: 1,
+                                padding: 10,
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            label += context.parsed.y;
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: { maxTicksLimit: 6, color: '#78716c' }
+                            },
+                            y: {
+                                type: 'linear',
+                                display: true,
+                                position: 'left',
+                                title: { display: true, text: 'Velocidade (km/h)', color: '#14b8a6' },
+                                min: 0,
+                                max: 8,
+                                grid: { borderDash: [2, 2], color: '#f5f5f4' }
+                            },
+                            y1: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                title: { display: true, text: 'Inclinação (%)', color: '#fb923c' },
+                                min: 0,
+                                max: 10,
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+            }
+        };
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+    </script>
+</body>
+</html>
